@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Manuel interactif DS1052E</title>
+<meta name="claude:search" content="Manuel d'utilisation interactif en français de l'oscilloscope Rigol DS1052E. L'appareil reste visible à côté des chapitres. On clique sur sa façade dessinée d'après le vrai modèle, on injecte des signaux virtuels (continu, sinus, carré, triangle, impulsions, bruit) sur CH1 et CH2, et l'écran réagit. Leçons sur le signal continu, le couplage AC/DC, le choix du calibre et l'usage des deux voies. Simulateur d'oscilloscope, tutoriel, mode d'emploi.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#12161b);--ink:light-dark(#15202b,#e8edf2);--soft:light-dark(#4a5866,#a9b6c3);--line:light-dark(#cfd6dd,#35404b);--blue:light-dark(#1b5fa9,#123f72);--tint:light-dark(#e4eefa,#1a2a3c);--link:light-dark(#1b5fa9,#8fc1f7);--case:light-dark(#dfe1df,#aeb3b5);--case2:light-dark(#c9cdcb,#969c9f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,60px) max(4vw,16px)}.in{max-width:1240px;margin:auto}
+.blue{background:var(--blue);color:#fff}.tint{background:var(--tint)}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.4vw,46px)}h2{font-size:clamp(28px,3.6vw,40px);margin-bottom:14px}h3{font-size:21px;margin-bottom:6px}
+p{margin:0 0 12px;max-width:68ch}a{color:var(--link)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}:focus-visible{outline:3px solid #ff8a1f;outline-offset:2px}
+nav{display:flex;gap:0;padding:0 6px;overflow-x:auto;background:var(--bg);border-bottom:1.5px solid var(--line);position:sticky;top:0;z-index:4}
+nav a{flex:none;color:var(--ink);padding:11px 8px;text-decoration:none;font-weight:600;font-size:15px;border-bottom:4px solid transparent}nav a:hover{background:var(--tint)}nav a[aria-current]{border-color:var(--link);color:var(--link)}
+.app{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(390px,1fr);min-height:100vh}
+.left{background:var(--blue);color:#fff;padding:14px max(1.4vw,14px);position:sticky;top:0;height:100vh;height:100dvh;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
+.left h1{font-size:clamp(20px,2vw,28px)}
+.view{flex:none;overflow-x:auto}
+.dev{position:relative;width:100%;max-width:calc(2.318*(100dvh - 300px));min-width:560px;margin:auto;aspect-ratio:1034/446}
+.dev>svg{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-select:none}
+.dev text{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-weight:600;text-anchor:middle;fill:#20242a;pointer-events:none}
+.key,.dial,.bn{cursor:pointer;outline:none}.key:hover .cap,.dial:hover .top,.bn:hover .rim{filter:brightness(1.07)}.key:active .cap{transform:translateY(1.2px)}
+.key:focus-visible .cap,.dial:focus-visible .top,.bn:focus-visible .rim{stroke:#ff8a1f;stroke-width:3}
+.dial{touch-action:none}.dial.sel .halo,.key.sel .halo{stroke:#ff8a1f;stroke-width:2.5}.halo{fill:transparent}
+.key.lit.ylw .cap{fill:#fff27a}.key .cap{transition:fill .15s}
+.lcd{position:absolute;left:4.449%;top:12.108%;width:45.455%;height:66.368%;container-type:inline-size;background:#000;color:#e6e6e6;overflow:hidden}
+.lin{display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) auto;height:100%;font:500 clamp(9.5px,3.25cqw,20px)/1.3 "Barlow Semi Condensed",sans-serif}
+.lin .bar{display:flex;flex-wrap:wrap;gap:0 .9em;padding:.2em .5em;font-variant-numeric:tabular-nums;grid-column:1}
+.bar .st{background:#1fa34a;color:#fff;padding:0 .5em}.bar .st.x{background:#c22b2b}.bar .st.w{background:#b06a00}
+.wv{position:relative;grid-column:1}
+canvas{display:block;width:100%;aspect-ratio:12/8;background:#000}
+#cv{position:absolute;inset:0;height:100%;aspect-ratio:auto}
+.all[hidden],.menu[hidden]{display:none}.all{position:absolute;left:4px;right:4px;bottom:4px;background:#000d;border:1px solid #777;display:grid;grid-template-columns:repeat(3,auto);gap:0 .8em;padding:.2em .4em;font-variant-numeric:tabular-nums}
+.menu{grid-column:2;grid-row:1/4;width:25.5cqw;background:#10151b;color:#fff;display:grid;grid-template-rows:8.1% repeat(5,minmax(0,1fr));line-height:1.1;border-left:1px solid #555}
+.menu>b{background:#2a63a5;padding:.25em .4em;white-space:nowrap;overflow:hidden}
+.menu button{background:none;border:0;border-top:1px solid #3c454e;text-align:left;padding:.1em .45em;color:#fff;overflow:hidden}.menu button:hover{background:#26313c}.menu em{display:block;font-style:normal;color:#ffe45c;font-size:1.12em}
+.info{display:grid;grid-template-columns:1.15fr 1fr;gap:10px 28px;font-size:17px;line-height:1.5}
+.info h3{color:#fff;font-size:23px}.info p{margin:0}
+.ctl{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 8px}.ctl[hidden]{display:none}.ctl button{border:1.5px solid #ffffffb0;background:#ffffff1c;color:#fff;border-radius:8px;min-height:44px;padding:5px 13px;font-weight:600}.ctl button:hover{background:#ffffff3d}
+.quick{display:none}
+#diag{margin:0 0 8px;padding:0;list-style:none}#diag li{padding:2px 0 2px 20px;position:relative}#diag li::before{content:"";position:absolute;left:0;top:8px;width:11px;height:11px;border-radius:50%;background:#7be39a}#diag li.w::before{background:#ffb14a}#diag li.x::before{background:#ff7d7d;border-radius:2px}
+main section{padding:24px max(1.6vw,18px) 48px}main section[hidden]{display:none}main h2{font-size:clamp(26px,2.4vw,34px)}
+.scn{display:block;width:100%;padding:0;border:0;background:none;border-radius:6px;overflow:hidden;box-shadow:0 0 0 2px transparent}.scn:hover{box-shadow:0 0 0 3px #ffb52e}.scn[aria-pressed=true]{box-shadow:0 0 0 3px var(--link)}
+.tip{color:var(--soft)}
+/* générateur et leçons */
+.btn{border:0;border-radius:8px;min-height:44px;padding:8px 16px;font-weight:600;background:#ffe95c;color:#17202a}.btn:hover{background:#fff08a}.btn[hidden]{display:none}
+.gen{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:18px}
+.out{border-top:7px solid var(--c);background:var(--tint);padding:14px;border-radius:0 0 12px 12px}
+.ty{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:6px;margin:8px 0 12px}
+.ty button{border:1.5px solid var(--line);background:var(--bg);border-radius:8px;min-height:56px;padding:5px 2px;font-size:14px;line-height:1.1}.ty svg{display:block;margin:0 auto 3px;width:42px;height:20px;fill:none;stroke:currentColor;stroke-width:2}
+.ty button[aria-pressed=true]{background:var(--c);color:#17202a;border-color:var(--c);font-weight:600}
+.sl{display:grid;grid-template-columns:112px minmax(0,1fr) 92px 20px;gap:9px;align-items:center;min-height:46px;line-height:1.2}.sl[hidden]{display:none}
+.sl input[type=range]{width:100%;height:30px;accent-color:light-dark(#1b5fa9,#6fb1f5)}.sl input[type=number],.calc input{width:100%;min-height:40px;border:1.5px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);padding:4px 7px;font-size:16px}
+.pre{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 20px}.pre button,.go{border:1.5px solid currentColor;background:none;border-radius:8px;min-height:44px;padding:6px 12px;font-weight:500;text-align:left}.pre button:hover,.go:hover{background:#7d9cbd33}
+.three{display:grid;gap:20px;margin:16px 0}.fig{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 16px;align-items:start}.fig b{font-size:18px;line-height:1.2;display:block;margin-bottom:4px}.fig p{margin:0;font-size:15px;line-height:1.45}
+.ex{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;padding:20px 0;border-top:1px solid var(--line)}.ex h3,.ex>p{grid-column:1/-1;margin-bottom:0}.ex b{display:block;font-size:15px;margin-bottom:3px}
+.half{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px 32px;margin-top:20px}.half ul,ol{padding-left:20px;margin:6px 0}
+.key2{font:600 22px/1.2 "Barlow Semi Condensed",sans-serif;margin:4px 0 14px}
+.calc{display:flex;flex-wrap:wrap;gap:12px 18px;margin:12px 0}.calc label{width:170px}
+.rw{display:grid;grid-template-columns:84px minmax(0,1fr) 128px;gap:10px;align-items:center;padding:3px 0;font-size:15px}.rw i{display:block;height:18px;border-radius:0 4px 4px 0;background:light-dark(#8aa4bf,#58708a)}.rw.ok{font-weight:700}.rw.ok i{background:#f2b705}.rw.no i{background:repeating-linear-gradient(135deg,#c93333 0 7px,#e78383 7px 14px)}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px 24px;margin:0 0 22px}dt{color:var(--soft);font-size:15px}dd{margin:0;font:600 20px/1.2 "Barlow Semi Condensed",sans-serif}
+small{font-size:14px;color:var(--soft)}
+@media(max-width:1079px){.app{display:block}.left{height:auto;overflow:visible;padding:8px 14px;gap:6px;z-index:5}.left h1{display:none}.dev{max-width:calc(2.318*42dvh)}nav{top:var(--lh,0)}.info{font-size:14px;line-height:1.35}.info>div{max-height:112px;overflow-y:auto}.info h3{font-size:17px;margin-bottom:2px}.ctl{margin:2px 0 4px}.ctl button{min-height:40px;padding:3px 11px}.btn{min-height:40px;padding:4px 12px}main section{padding-top:18px}}
+@media(max-width:620px){.left{padding:6px 0}.view{scroll-snap-type:x proximity;scrollbar-width:none}.dev{width:700px;max-width:none;min-width:0;margin:0}.view i{position:absolute;top:0;width:1px;height:1px;scroll-snap-align:start}.info{grid-template-columns:minmax(0,1fr);padding:0 14px;gap:4px}.info>div{max-height:52px}.quick{display:flex;gap:5px;padding:0 14px;overflow-x:auto}.quick button{flex:1 0 auto;border:1.5px solid #ffffff90;background:none;color:#fff;border-radius:8px;min-height:44px;padding:2px 6px;font-size:14px}.quick button[aria-pressed=true]{background:#fff;color:#123f72}.info>div:first-child{max-height:92px}.sl{grid-template-columns:minmax(0,1fr) 100px 22px}.sl span{grid-column:1/-1;margin-bottom:-12px}}
+@media(max-height:560px){.left{position:static;height:auto}nav{top:0!important}}
+@media(prefers-reduced-motion:no-preference){.rot{transition:transform .12s}}
+</style></head><body>
+
+<div class="app"><aside class="left" id="left">
+<h1>Oscilloscope Rigol DS1052E</h1>
+<div class="view" id="view"><div class="dev" id="dev"><i style="left:3.3%"></i><i style="left:58.5%"></i><svg id="fac" viewBox="92 96 1034 446" aria-label="Façade de l'oscilloscope"></svg>
+<div class="lcd"><div class="lin"><div class="bar" id="hi"></div><div class="wv"><canvas id="cv" role="img" aria-label="Écran de l'oscilloscope simulé"></canvas><div class="all" id="all" hidden></div></div><div class="bar" id="lo"></div><div class="menu" id="menu"></div></div></div></div></div>
+<div class="quick" id="quick"><button data-k="vsc">Calibre</button><button data-k="vpos">Position</button><button data-k="hsc">Temps</button><button data-k="lvl">Seuil</button><button id="swap">Touches</button></div>
+<div class="info"><div aria-live="polite"><h3 id="hn"></h3><div class="ctl" id="ctl" hidden><button data-d="-1">↺ Tourner</button><button data-d="0">Appuyer</button><button data-d="1">Tourner ↻</button></div><p id="ht"></p></div><div><h3>Votre réglage, voie <span id="dv"></span></h3><ul id="diag"></ul><button class="btn" id="fix">Montrer le bon réglage</button></div></div>
+</aside><main>
+<nav id="nav" aria-label="Chapitres"><a href="#signaux">Signaux</a><a href="#continu">Continu</a><a href="#ac-dc">AC / DC</a><a href="#calibre">Calibre</a><a href="#deux-voies">Deux voies</a><a href="#reperes">Repères</a></nav>
+<section data-c="signaux"><h2>Injectez un signal sur chaque voie</h2>
+<p>Ce générateur virtuel est relié à CH1 et CH2. Choisissez un montage prêt, ou réglez chaque voie séparément.</p>
+<div class="pre" id="pre"></div><div class="gen" id="gen"></div>
+</section>
+
+<section data-c="continu">
+<h2>Un signal continu est une ligne horizontale</h2>
+<p class="key2">Tension = nombre de divisions depuis le zéro × calibre</p>
+<p class="tip">Cliquez sur un écran pour le charger dans l'oscilloscope.</p>
+<div class="three">
+<div class="fig"><button class="scn" data-m="g5"><canvas></canvas></button><div><b>GND : repérer le zéro</b><p>L'entrée est coupée du signal. Placez cette ligne où vous voulez avec POSITION : elle devient votre référence 0 V.</p></div></div>
+<div class="fig"><button class="scn" data-m="d5"><canvas></canvas></button><div><b>DC : mesurer</b><p>La ligne monte de 2,5 divisions. Au calibre 2 V/div, cela donne 2,5 × 2 = 5 V. Une tension négative descendrait sous le zéro.</p></div></div>
+<div class="fig"><button class="scn" data-m="a5"><canvas></canvas></button><div><b>AC : le continu disparaît</b><p>La ligne revient à 0 V alors que les 5 V sont toujours présents à l'entrée. En AC, on ne peut pas mesurer une tension continue.</p></div></div>
+</div>
+<div class="half"><div><h3>La marche à suivre</h3><ol><li>Appuyez sur CH1, puis Couplage : GND.</li><li>Avec POSITION, descendez la ligne de zéro vers le bas de l'écran si la tension est positive.</li><li>Passez en Couplage : DC.</li><li>Réduisez le calibre tant que la ligne reste dans l'écran.</li><li>Lisez avec MEASURE, Tension, Vmoy.</li></ol></div>
+<div><h3>Pas d'image figée à attendre</h3><p>Une tension constante ne franchit jamais le seuil de déclenchement. Restez en balayage Auto : en mode Normal, l'écran attendrait sans se rafraîchir.</p><p>La base de temps n'a pas d'importance ici. Prenez 1 ms/div, par exemple.</p><button class="go" data-p="cont">Essayer avec 5 V continu</button></div></div>
+</section>
+
+<section data-c="ac-dc">
+<h2>DC montre tout, AC ne montre que ce qui varie</h2>
+<p>En DC, l'écran affiche la composante continue et la composante variable. En AC, un condensateur en série dans l'appareil bloque le continu : le signal est recentré sur 0 V. DC ne veut donc pas dire « réservé au continu ».</p>
+<p class="tip">Cliquez sur un écran pour le charger dans l'oscilloscope.</p>
+<div id="exs"></div>
+<div class="half" style="border-top:1px solid var(--line);padding-top:20px"><div><h3>Choisissez DC par défaut</h3><ul><li>Mesurer une tension continue ou une valeur moyenne</li><li>Voir les vrais niveaux haut et bas d'un signal logique</li><li>Observer un signal lent, sous 50 Hz environ</li><li>Mesurer la valeur efficace totale</li></ul></div><div><h3>Passez en AC pour un détail</h3><ul><li>Ondulation résiduelle d'une alimentation</li><li>Petit signal posé sur une forte tension continue</li><li>Valeur efficace de la seule partie variable</li></ul></div></div>
+</section>
+
+<section data-c="calibre">
+<h2>Le bon calibre remplit l'écran sans déborder</h2>
+<p>L'écran compte 8 divisions en hauteur et 12 en largeur. Le même sinus de 3 V crête à crête, à 1 kHz, vu avec trois calibres :</p>
+<p class="tip">Cliquez sur un écran pour le charger dans l'oscilloscope.</p>
+<div class="three">
+<div class="fig"><button class="scn" data-m="k1"><canvas></canvas></button><div><b>5 V/div : trop petit</b><p>La courbe occupe 0,6 division. L'erreur possible atteint 11 % de la valeur.</p></div></div>
+<div class="fig"><button class="scn" data-m="k2"><canvas></canvas></button><div><b>500 mV/div : bien cadré</b><p>6 divisions occupées. L'erreur possible tombe à moins de 4 %.</p></div></div>
+<div class="fig"><button class="scn" data-m="k3"><canvas></canvas></button><div><b>200 mV/div : saturé</b><p>Il faudrait 15 divisions. Les sommets sont perdus et la mesure d'amplitude est impossible.</p></div></div>
+</div>
+<h3 style="margin-top:34px">Trouvez le calibre de votre signal</h3>
+<div class="calc"><label>Amplitude crête à crête (V)<input type="number" id="cvpp" value="3" min="0.005" step="any"></label><label>Fréquence (Hz)<input type="number" id="cf" value="1000" min="0.01" step="any"></label></div>
+<p id="cres" class="key2"></p>
+<div id="bars"></div>
+<p style="margin-top:12px"><small>Erreur maximale sur une mesure crête à crête, d'après la fiche Rigol : 3 % de la valeur (4 % à 2 et 5 mV/div) plus 0,05 division, en acquisition moyennée. Les barres montrent cette erreur, limitées à 30 %.</small></p>
+<h3 style="margin-top:28px">Même principe pour le temps</h3>
+<div class="three">
+<div class="fig"><button class="scn" data-m="t1"><canvas></canvas></button><div><b>10 ms/div : trop serré</b><p>120 périodes à l'écran : on ne voit qu'une bande.</p></div></div>
+<div class="fig"><button class="scn" data-m="t2"><canvas></canvas></button><div><b>200 µs/div : lisible</b><p>2,4 périodes : la forme et la période se lisent bien.</p></div></div>
+<div class="fig"><button class="scn" data-m="t3"><canvas></canvas></button><div><b>10 µs/div : trop étalé</b><p>Un dixième de période : la fréquence n'est pas mesurable.</p></div></div>
+</div>
+<p style="margin-top:22px">Si le calibre fixe tombe mal, appuyez sur SCALE vertical pour le réglage fin. Pour un signal bruité, ACQUIRE en mode Moyenne lisse la trace.</p>
+<button class="go" data-p="petit">Entraînez-vous : recadrez ce signal trop petit</button>
+</section>
+
+<section data-c="deux-voies">
+<h2>Deux voies, deux signaux différents</h2>
+<p>Chaque voie garde son propre calibre, son zéro et son couplage. La base de temps et le déclenchement sont communs.</p>
+<p class="tip">Cliquez sur un écran pour le charger dans l'oscilloscope.</p>
+<div class="three">
+<div class="fig"><button class="scn" data-m="v1"><canvas></canvas></button><div><b>Un continu et un sinus</b><p>CH1 reçoit 3 V continu, CH2 un sinus. Déclenchez sur CH2 : c'est la seule voie qui varie.</p></div></div>
+<div class="fig"><button class="scn" data-m="v2"><canvas></canvas></button><div><b>Additionner avec MATH</b><p>La trace violette est la somme A+B : le sinus de CH2 se retrouve posé sur les 3 V de CH1.</p></div></div>
+<div class="fig"><button class="scn" data-m="v3"><canvas></canvas></button><div><b>Comparer en X-Y</b><p>CH1 sur l'axe X, CH2 sur l'axe Y. Même fréquence et déphasage de 90° : on obtient un cercle.</p></div></div>
+</div>
+<div class="half"><div><h3>Mesurer un déphasage</h3><p>Relevez l'écart de temps Δt entre deux passages à zéro montants, et la période T. Le déphasage vaut 360° × Δt ÷ T. Avec Δt = 0,25 ms et T = 1 ms, on trouve 90°.</p></div><div><h3>Une voie défile ?</h3><p>Si les deux fréquences n'ont pas de rapport simple, seule la voie source du déclenchement reste fixe. Changez la source dans TRIGGER MENU, ou figez l'écran avec RUN/STOP.</p></div></div>
+</section>
+
+<section data-c="reperes">
+<h2>Repères de l'appareil</h2>
+<dl><div><dt>Calibres verticaux</dt><dd>2 mV/div à 10 V/div</dd></div><div><dt>Base de temps</dt><dd>5 ns/div à 50 s/div</dd></div><div><dt>Bande passante</dt><dd>50 MHz</dd></div><div><dt>Entrée</dt><dd>1 MΩ, environ 18 pF</dd></div><div><dt>Coupure basse en AC</dt><dd>5 Hz ou moins</dd></div><div><dt>Décalage vertical possible</dt><dd>±2 V sous 250 mV/div, ±40 V au-dessus</dd></div></dl>
+<h3>Avant de brancher un vrai signal</h3>
+<p>La masse des prises BNC est reliée à la terre. Ne la branchez jamais sur un point sous tension, et ne raccordez pas l'appareil directement au secteur. Vérifiez la tension maximale inscrite près des entrées.</p>
+<h3 style="margin-top:22px">Ce que la simulation ne fait pas</h3>
+<p>Elle est pédagogique et ne pilote pas votre appareil. FFT, REF, STORAGE et UTILITY sont expliqués mais pas simulés. Les libellés des menus peuvent différer selon la langue et la version du logiciel. Le couplage AC est simulé avec une coupure de 5 Hz, la limite haute annoncée : votre appareil peut déformer un peu moins les signaux lents.</p>
+<p><small>Sources : <a href="https://physicscourses.colorado.edu/phys4430/phys4430_sp20/datasheets/Rigol_DS1052E_Oscilloscope_Manual.PDF">guide d'utilisation Rigol</a>, <a href="https://cse.sc.edu/~adowney2/resources/data_sheets/Rigol_DS1102_data_sheet.pdf">fiche technique Rigol</a>, <a href="https://www.righto.com/2013/07/tips-for-using-rigol-ds1052e.html">conseils de Ken Shirriff</a>.</small></p>
+</section>
+
+</main></div>
+<script>
+{
+const $=i=>document.getElementById(i),TAU=2*Math.PI,COL=['#ffe100','#25d9f5','#d987ff'],NM=['CH1','CH2','MATH'];
+const VS=[.002,.005,.01,.02,.05,.1,.2,.5,1,2,5,10],TS=[];for(let e=-9;e<2;e++)for(const m of[1,2,5]){const v=+(m+'e'+e);if(v>=5e-9&&v<=50)TS.push(v)}
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),clone=o=>JSON.parse(JSON.stringify(o));
+const eng=(x,u,d=3)=>{const a=Math.abs(x);let k=[[1e6,'M'],[1e3,'k'],[1,''],[1e-3,'m'],[1e-6,'µ'],[1e-9,'n']].find(q=>a>=q[0]*.9995)||[1e-3,'m'];if(u==='V'&&a<1e-3)k=[1e-3,'m'];if(u==='V'&&k[0]>1)k=[1,''];return(+(x/k[0]).toPrecision(d)).toLocaleString('fr-FR',{maximumFractionDigits:4})+'\u00a0'+k[1]+u};
+const pct=x=>(x*100).toLocaleString('fr-FR',{maximumFractionDigits:x<.1?1:0})+'\u00a0%';
+const rnd=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(TAU*Math.random());
+
+/* ---------- signaux ---------- */
+const TY={off:['Débranché','M2 10H16M26 10H40'],dc:['Continu','M2 6H40'],sin:['Sinus','M2 10C7-4 16-4 21 10S35 24 40 10'],sq:['Carré','M2 17V3H14V17H27V3H40V17'],tri:['Triangle','M2 17L12 3L22 17L32 3L40 15'],saw:['Dent de scie','M2 17L20 3V17L39 3V17'],pul:['Impulsions','M2 17H9V3H13V17H29V3H33V17H40'],rec:['Sinus redressé','M2 17C4-1 18-1 20 17C22-1 37-1 39 17'],noi:['Bruit','M2 10L5 5L8 14L11 8L14 17L17 4L20 12L23 7L26 15L29 3L32 13L35 9L40 11']};
+const per=g=>!['off','dc','noi'].includes(g.type);
+const shape=(g,p)=>{p-=Math.floor(p);const d=g.duty/100;switch(g.type){case'sin':return Math.sin(TAU*p)/2;case'sq':return p<d?.5:-.5;case'tri':return p<.25?2*p:p<.75?1-2*p:2*p-2;case'saw':return p-.5;case'pul':return p<d?1:0;case'rec':return Math.abs(Math.sin(Math.PI*p))}return 0};
+const raw=(g,p)=>g.type==='off'?0:g.off+g.vpp*shape(g,p);
+const memo=new Map(),N=2048;
+const table=g=>{const k=[g.type,g.vpp,g.f,g.duty].join();if(memo.has(k))return memo.get(k);const a=Math.exp(-TAU*5/(g.f*N)),x=Array.from({length:N},(_,i)=>g.vpp*shape(g,i/N)),y=new Float64Array(N);let s=0;for(let r=0;r<2;r++){for(let i=0;i<N;i++){s=a*s+x[i]-x[(i+N-1)%N];y[i]=s}if(!r)s=s/(1-Math.pow(a,N))}if(memo.size>60)memo.clear();memo.set(k,y);return y};
+// valeur sans bruit, après couplage et inversion
+const val=(g,c,t)=>{if(c.cpl==='GND'||g.type==='off')return 0;let v;if(c.cpl==='AC'){if(!per(g))v=0;else{const p=g.f*t+g.ph/360,i=(p-Math.floor(p))*N;const y=table(g),j=Math.floor(i)%N;v=(g.type==='sq'||g.type==='pul')?y[j]:y[j]+(y[(j+1)%N]-y[j])*(i-Math.floor(i))}}else v=per(g)?raw(g,g.f*t+g.ph/360):g.off;return c.inv?-v:v};
+const range=(g,c)=>{if(c.cpl==='GND'||g.type==='off')return[0,0];if(g.type==='dc'){const v=val(g,c,0);return[v,v]}if(g.type==='noi'){const m=val(g,c,0);return[m-g.vpp/2,m+g.vpp/2]}let a=1/0,b=-1/0;for(let i=0;i<400;i++){const v=val(g,c,(i+.5)/400/g.f);a=Math.min(a,v);b=Math.max(b,v)}return[a,b]};
+
+/* ---------- état ---------- */
+const chan=o=>({on:true,v:1,pos:0,cpl:'DC',bw:false,inv:false,fine:false,...o}),gen=o=>({type:'off',vpp:2,f:1000,off:0,ph:0,duty:50,...o});
+const make=(o={})=>({ch:[chan(o.c1),chan({on:false,...o.c2}),{on:false,v:1,pos:0,op:'A+B',...o.m}],gen:[gen(o.g1),gen(o.g2)],sel:0,t:2e-4,tpos:0,tb:'Y-T',trig:{src:0,slope:1,lvl:0,sweep:'Auto',...o.tr},acq:{mode:'Normal',n:16},disp:{dots:false,grid:true,int:80},cur:{on:false,ax:'Temps',a:-2,b:2,act:0},meas:[[0,'Vpp'],[0,'Freq']],msrc:0,all:false,run:true,menu:'ch',...o.s});
+const PRE={
+sinus:['Sinus décalé et carré',()=>make({g1:{type:'sin',vpp:2,off:1},c1:{v:1,pos:1},g2:{type:'sq',vpp:3,f:1000},c2:{on:true,v:2,pos:-2.5},tr:{lvl:1}})],
+cont:['5 V continu',()=>make({g1:{type:'dc',off:5},c1:{v:2},s:{t:1e-3,meas:[[0,'Vmoy']]}})],
+ond:['12 V avec ondulation',()=>make({g1:{type:'sin',vpp:.1,f:100,off:12},c1:{v:5},s:{t:5e-3,meas:[[0,'Vmoy'],[0,'Vpp']]}})],
+lent:['Carré lent, 10 Hz',()=>make({g1:{type:'sq',vpp:4,f:10},c1:{v:1},s:{t:.02}})],
+mixte:['Continu sur CH1, sinus sur CH2',()=>make({g1:{type:'dc',off:3},c1:{v:1,pos:.5},g2:{type:'sin',vpp:2},c2:{on:true,v:1,pos:-2},tr:{src:1},s:{meas:[[0,'Vmoy'],[1,'Vpp'],[1,'Freq']]}})],
+somme:['Somme des deux voies',()=>make({g1:{type:'dc',off:3},c1:{v:2,pos:1},g2:{type:'sin',vpp:2},c2:{on:true,v:2,pos:-3},m:{on:true,v:2,pos:-.8},tr:{src:1},s:{sel:2,menu:'math',meas:[[0,'Vmoy'],[1,'Vpp']]}})],
+dep:['Deux sinus déphasés',()=>make({g1:{type:'sin',vpp:4},c1:{v:1},g2:{type:'sin',vpp:3,ph:90},c2:{on:true,v:1},s:{meas:[[0,'Freq'],[0,'Vpp'],[1,'Vpp']]}})],
+xy:['Mode X-Y',()=>make({g1:{type:'sin',vpp:5},c1:{v:1},g2:{type:'sin',vpp:5,ph:90},c2:{on:true,v:1},s:{tb:'X-Y',menu:'hor',meas:[]}})],
+petit:['À recadrer',()=>make({g1:{type:'tri',vpp:.3,f:2500,off:.1},c1:{v:5},s:{t:1e-3}})]};
+let S=PRE.sinus[1](),T=0,hold=null,fr=null,lit='ch';
+
+/* ---------- acquisition ---------- */
+const trig=(S,g,c,T)=>{const k=S.trig.src,G=g[k],C=c[k];if(!per(G)||C.cpl==='GND')return null;const s=S.trig.slope,L=S.trig.lvl,n=500,h=1/G.f/n,ok=t=>s*(val(G,C,t)-L)>=0;let a=ok(T);for(let i=1;i<=n+1;i++){const b=ok(T+i*h);if(b&&!a){let x=T+(i-1)*h,y=T+i*h;for(let j=0;j<16;j++){const m=(x+y)/2;ok(m)?y=m:x=m}return y}a=b}return null};
+const W=600;
+const acquire=(S,h)=>{const dt=12*S.t/W,ks=h.gen.filter(per).map(g=>g.f*dt),m=Math.max(0,...ks),K=m>.04?clamp(Math.ceil(m*24),3,24):1,av=S.acq.mode==='Moyenne'?1/Math.sqrt(S.acq.n):1;
+ const out=[0,1,2].map(()=>({lo:new Float64Array(W),hi:new Float64Array(W),mu:new Float64Array(W),sq:new Float64Array(W)}));
+ const one=(i,t)=>{const c={...S.ch[i],cpl:h.cpl[i]},g=h.gen[i];let v=val(g,c,t);if(g.type==='noi'&&c.cpl!=='GND')v+=clamp(rnd(),-3,3)*g.vpp/6*av;v+=clamp(rnd(),-2.5,2.5)*.018*S.ch[i].v*(c.bw?.5:1)*av;const q=S.ch[i].v/25;return Math.round(v/q)*q};
+ for(let x=0;x<W;x++){for(const o of out){o.lo[x]=1/0;o.hi[x]=-1/0}for(let k=0;k<K;k++){const t=h.t0+(x/W*12-6-S.tpos)*S.t+dt*(k+(m>.5?Math.random():0))/K,a=one(0,t),b=one(1,t),op=S.ch[2].op,v=[a,b,op==='A+B'?a+b:op==='A-B'?a-b:a*b];for(let i=0;i<3;i++){const o=out[i];o.lo[x]=Math.min(o.lo[x],v[i]);o.hi[x]=Math.max(o.hi[x],v[i]);o.mu[x]+=v[i]/K;o.sq[x]+=v[i]*v[i]/K}}}
+ return out};
+const shoot=(S,T)=>{const cpl=S.ch.slice(0,2).map(c=>c.cpl),t=trig(S,S.gen,S.ch,T);return{t0:t??T,gen:clone(S.gen),cpl,ok:t!==null}};
+const BAD='*****';
+const measure=(S,h,f,i)=>{const o=f[i],c=S.ch[i],g=h.gen[i],np=per(g)&&h.cpl[i]!=='GND'?12*S.t*g.f:0,n=np>=1?Math.round(W*Math.floor(np)/np):W;let a=1/0,b=-1/0,m=0,q=0;for(let x=0;x<W;x++){a=Math.min(a,o.lo[x]);b=Math.max(b,o.hi[x])}for(let x=0;x<n;x++){m+=o.mu[x]/n;q+=o.sq[x]/n}
+ const out=!c.on||b/c.v+c.pos>4.02||a/c.v+c.pos<-4.02,vis=c.on&&np>=1&&np<200&&(b-a)/c.v>.3,fq=g.f*(1+(Math.random()-.5)*4e-4),V=x=>out?BAD:eng(x,'V');
+ let duty=0;if(vis){for(let x=0;x<n;x++)duty+=(o.mu[x]>(a+b)/2)/n}
+ return{Vpp:V(b-a),Vmax:V(b),Vmin:V(a),Vmoy:V(m),Veff:V(Math.sqrt(q)),Freq:vis?eng(fq,'Hz'):BAD,'Période':vis?eng(1/fq,'s'):BAD,'Rapport cycl.':vis&&!out?pct(duty):BAD,'Largeur +':vis&&!out?eng(duty/g.f,'s'):BAD,out}};
+
+/* ---------- dessin ---------- */
+const paint=(cv,S,h,f)=>{const w=cv.clientWidth,H=cv.clientHeight,r=Math.min(2,devicePixelRatio||1);if(!w)return;if(cv.width!==Math.round(w*r)||cv.height!==Math.round(H*r)){cv.width=Math.round(w*r);cv.height=Math.round(H*r)}const x=cv.getContext('2d');x.setTransform(r,0,0,r,0,0);x.fillStyle='#000';x.fillRect(0,0,w,H);const dx=w/12,dy=H/8,Y=(v,c)=>H/2-(v/c.v+c.pos)*dy;
+ x.lineWidth=1;if(S.disp.grid){x.strokeStyle='#4b535b';x.setLineDash([1,4]);x.beginPath();for(let i=1;i<12;i++){x.moveTo(i*dx,0);x.lineTo(i*dx,H)}for(let i=1;i<8;i++){x.moveTo(0,i*dy);x.lineTo(w,i*dy)}x.stroke();x.setLineDash([])}
+ x.strokeStyle='#7b858e';x.beginPath();x.moveTo(w/2,0);x.lineTo(w/2,H);x.moveTo(0,H/2);x.lineTo(w,H/2);for(let i=0;i<=60;i++){x.moveTo(i*w/60,H/2-3);x.lineTo(i*w/60,H/2+3)}for(let i=0;i<=40;i++){x.moveTo(w/2-3,i*H/40);x.lineTo(w/2+3,i*H/40)}x.strokeRect(.5,.5,w-1,H-1);x.stroke();
+ x.lineJoin='round';x.lineWidth=w>420?2:1.6;x.globalAlpha=.3+S.disp.int/100*.7;const lim=y=>clamp(y,1,H-1);
+ if(S.tb==='X-Y'){x.strokeStyle=COL[0];x.fillStyle=COL[0];const a=S.ch[0],b=S.ch[1];x.beginPath();for(let i=0;i<W;i++){const X=w/2+(f[0].mu[i]/a.v+a.pos)*dx,y=Y(f[1].mu[i],b);S.disp.dots?x.rect(X,y,1.6,1.6):i?x.lineTo(X,y):x.moveTo(X,y)}S.disp.dots?x.fill():x.stroke();x.globalAlpha=1;return}
+ const ord=[0,1,2].filter(i=>S.ch[i].on).sort((a,b)=>(a===S.sel)-(b===S.sel));
+ for(const i of ord){const c=S.ch[i],o=f[i];x.strokeStyle=x.fillStyle=COL[i];x.beginPath();for(let k=0;k<W;k++){const X=k*w/W,a=lim(Y(o.lo[k],c)),b=lim(Y(o.hi[k],c));if(S.disp.dots){x.rect(X,a,1.4,1.4);x.rect(X,b,1.4,1.4)}else{const up=k&&o.mu[k]>=o.mu[k-1];k?x.lineTo(X,up?a:b):x.moveTo(X,a);if(a!==b)x.lineTo(X,up?b:a)}}S.disp.dots?x.fill():x.stroke()}
+ x.globalAlpha=1;x.font='600 12px "Barlow Semi Condensed",sans-serif';x.textBaseline='middle';
+ for(const i of ord){const y=clamp(H/2-S.ch[i].pos*dy,8,H-8);x.fillStyle=COL[i];x.beginPath();x.moveTo(0,y-8);x.lineTo(12,y-8);x.lineTo(19,y);x.lineTo(12,y+8);x.lineTo(0,y+8);x.fill();x.fillStyle='#000';x.fillText('12M'[i],3,y+.5)}
+ const tc=S.ch[S.trig.src];if(tc.on){const y=clamp(Y(S.trig.lvl,tc),7,H-7);x.fillStyle='#ff8a1f';x.beginPath();x.moveTo(w,y-7);x.lineTo(w-12,y-7);x.lineTo(w-19,y);x.lineTo(w-12,y+7);x.lineTo(w,y+7);x.fill();x.fillStyle='#000';x.fillText('T',w-11,y+.5);if(cv.id==='cv'&&lit==='lvl'){x.strokeStyle='#ff8a1f';x.lineWidth=1;x.setLineDash([6,5]);x.beginPath();x.moveTo(0,y);x.lineTo(w,y);x.stroke();x.setLineDash([])}}
+ const tx=clamp(w/2+S.tpos*dx,6,w-6);x.fillStyle='#ff8a1f';x.beginPath();x.moveTo(tx-6,0);x.lineTo(tx+6,0);x.lineTo(tx,9);x.fill();
+ if(S.cur.on)for(const k of['a','b']){x.strokeStyle='#fff';x.lineWidth=(k==='b')==S.cur.act?2:1;x.setLineDash([7,4]);x.beginPath();if(S.cur.ax==='Temps'){const X=w/2+S.cur[k]*dx;x.moveTo(X,0);x.lineTo(X,H)}else{const y=H/2-S.cur[k]*dy;x.moveTo(0,y);x.lineTo(w,y)}x.stroke();x.setLineDash([])}};
+
+/* ---------- aide ---------- */
+const HP={
+start:['Cliquez sur une touche','Chaque touche, molette ou prise de la façade agit sur l\'écran et s\'explique ici. Pour une molette : cliquez à gauche ou à droite pour la tourner, au centre pour appuyer dessus. La roue de la souris fonctionne aussi.'],
+vpos:['POSITION verticale','Monte ou descend la voie sélectionnée. Le repère à gauche de l\'écran indique son 0 V. Un appui ramène le zéro au centre.'],
+vsc:['SCALE vertical : le calibre','Règle les volts par division de la voie sélectionnée. Vers la droite, le calibre diminue et la courbe grandit. Un appui bascule entre pas normaux (1-2-5) et réglage fin.'],
+hpos:['POSITION horizontale','Déplace la courbe dans le temps par rapport au point de déclenchement, marqué en orange en haut. Un appui la recentre.'],
+hsc:['SCALE horizontal : la base de temps','Règle la durée d\'une division, commune aux deux voies. Vers la droite, on zoome sur une durée plus courte. Sur l\'appareil réel, un appui ouvre le balayage retardé (zoom), non simulé ici.'],
+lvl:['LEVEL : seuil de déclenchement','Fixe la tension à laquelle l\'image se cale. Le repère T doit se trouver entre le bas et le haut du signal, sinon la courbe défile. Un appui remet le seuil à 0 V.'],
+multi:['Molette multifonction','Ajuste la valeur active d\'un menu. Ici, elle déplace le curseur choisi quand le menu CURSOR est ouvert. Sinon, elle règle la luminosité de la trace.'],
+ch0:['CH1','Affiche la voie 1, ouvre son menu et lui attribue les molettes verticales. Le couplage DC, AC ou GND se choisit dans ce menu.'],
+ch1:['CH2','Affiche la voie 2, ouvre son menu et lui attribue les molettes verticales. Son calibre est indépendant de celui de CH1.'],
+math:['MATH','Affiche en violet un calcul entre les voies : A+B, A-B ou A×B, où A est CH1 et B est CH2. L\'appareil réel propose aussi la FFT, non simulée ici.'],
+ref:['REF','Garde une courbe en mémoire à l\'écran pour la comparer avec une nouvelle mesure. Non simulé ici.'],
+off:['OFF','Masque la voie sélectionnée. Appuyez à nouveau sur CH1, CH2 ou MATH pour la réafficher.'],
+hor:['MENU horizontal','Choisit l\'affichage Y-T (tension selon le temps) ou X-Y (CH2 selon CH1). L\'appareil réel propose aussi le mode Roll pour les signaux lents.'],
+tri:['MENU de déclenchement','Choisit la voie source, le front montant ou descendant et le balayage. Auto rafraîchit toujours l\'écran. Normal attend un franchissement du seuil. Mono capture une seule fois puis s\'arrête.'],
+half:['50 %','Place le seuil au milieu du signal source. C\'est le geste le plus rapide pour stabiliser une courbe qui défile.'],
+force:['FORCE','Oblige l\'appareil à faire une acquisition même sans déclenchement. Utile en Normal ou Mono quand rien ne s\'affiche.'],
+mea:['MEASURE','Mesures automatiques. Choisissez la source, puis une tension ou un temps : trois résultats au plus restent en bas de l\'écran. « ***** » signifie que la mesure est impossible avec ce réglage.'],
+acq:['ACQUIRE','Normal montre chaque balayage. Moyenne combine plusieurs balayages et réduit le bruit aléatoire d\'un signal répétitif.'],
+sto:['STORAGE','Enregistre courbes, réglages ou copies d\'écran en mémoire interne ou sur clé USB. Pour une image : type Bitmap, puis External, New File et Save. Non simulé ici.'],
+cur:['CURSOR','Place deux repères pour mesurer un écart de temps ou de tension à la main. Choisissez le curseur A ou B, puis déplacez-le avec la molette multifonction.'],
+dis:['DISPLAY','Affiche la courbe en vecteurs (points reliés) ou en points seuls, et montre ou masque la grille.'],
+uti:['UTILITY','Réglages généraux : langue, son, auto-calibrage (Self-Cal) et informations système. Débranchez les entrées avant un auto-calibrage. Non simulé ici.'],
+auto:['AUTO','Cherche seul les calibres, la base de temps et le déclenchement. Pratique pour démarrer, mais il revient en DC et ne cadre pas toujours au mieux : affinez ensuite avec SCALE.'],
+run:['RUN/STOP','Vert : l\'acquisition tourne. Rouge : l\'image est figée. À l\'arrêt, vous pouvez encore zoomer sur la courbe capturée.'],
+cpl:['Couplage','DC laisse tout passer. AC bloque la composante continue et recentre le signal sur 0 V. GND coupe le signal pour montrer où se trouve le zéro.'],
+bw:['Limite de bande','Coupe les fréquences au-dessus de 20 MHz pour réduire le bruit de la trace. Laissez sur Non pour les signaux rapides.'],
+fine:['Volts/Div','Gros avance par pas 1-2-5. Fin permet des calibres intermédiaires pour remplir exactement l\'écran.'],
+inv:['Inversion','Retourne la courbe autour de son 0 V. Pensez à la remettre sur Non : une inversion oubliée fausse le signe des mesures.'],
+men:['Touches de menu','Les cinq touches bleues à droite de l\'écran modifient la ligne située en face. Vous pouvez aussi cliquer directement sur la ligne.'],
+bnc1:['Entrée CH1','Prise BNC de la voie 1, tracée en jaune. En mode X-Y, elle commande l\'axe horizontal. Le générateur virtuel plus bas y est relié.'],
+bnc2:['Entrée CH2','Prise BNC de la voie 2, tracée en bleu clair. En mode X-Y, elle commande l\'axe vertical.'],
+onoff:['MENU ON/OFF','Masque ou affiche le menu à droite de l\'écran, pour voir la courbe sur toute la largeur.'],
+ext:['EXT TRIG','Reçoit un signal qui sert seulement à déclencher, sans occuper une voie. Non simulé ici.']};
+const KN=['multi','vpos','vsc','hpos','hsc','lvl'];let knb='vsc';
+const help=k=>{const h=HP[k];if(!h)return;lit=k;$('hn').textContent=h[0];$('ht').textContent=h[1];$('ht').parentNode.scrollTop=0;const n=KN.includes(k);if(n)knb=k;$('ctl').hidden=!n;for(const e of document.querySelectorAll('#fac [data-k],#fac [data-b]'))e.classList.toggle('sel',(e.dataset.k||e.dataset.b)===k);for(const b of document.querySelectorAll('#quick [data-k]'))b.setAttribute('aria-pressed',b.dataset.k===k)};
+
+/* ---------- menus ---------- */
+const next=(a,v)=>a[(a.indexOf(v)+1)%a.length];
+const menus=()=>{const c=S.ch[S.sel],t=S.trig,m=S.menu,yn=b=>b?'Oui':'Non',add=k=>()=>{S.meas=S.meas.filter(q=>q[0]!==S.msrc||q[1]!==k);S.meas.push([S.msrc,k]);S.meas=S.meas.slice(-3);help('mea')};
+ if(m==='ch'&&S.sel<2)return[NM[S.sel],[['Couplage',c.cpl,()=>{c.cpl=next(['DC','AC','GND'],c.cpl);help('cpl')}],['Limite 20 MHz',yn(c.bw),()=>{c.bw=!c.bw;help('bw')}],['Volts/Div',c.fine?'Fin':'Gros',()=>{c.fine=!c.fine;help('fine')}],['Inversion',yn(c.inv),()=>{c.inv=!c.inv;help('inv')}]]];
+ if(m==='math')return['MATH',[['Opération',S.ch[2].op.replace('*','×'),()=>{S.ch[2].op=next(['A+B','A-B','A*B'],S.ch[2].op);help('math')}]]];
+ if(m==='hor')return['HORIZONTAL',[['Affichage',S.tb,()=>{S.tb=S.tb==='Y-T'?'X-Y':'Y-T';if(S.tb==='X-Y')S.ch[0].on=S.ch[1].on=true;help('hor')}],['Recentrer','',()=>{S.tpos=0;help('hpos')}]]];
+ if(m==='tri')return['TRIGGER',[['Mode','Front',()=>help('tri')],['Source',NM[t.src],()=>{t.src=1-t.src;help('tri')}],['Pente',t.slope>0?'Montante':'Descendante',()=>{t.slope*=-1;help('tri')}],['Balayage',t.sweep,()=>{t.sweep=next(['Auto','Normal','Mono'],t.sweep);S.run=true;help('tri')}]]];
+ if(m==='mea')return['MEASURE',[['Source',NM[S.msrc],()=>{S.msrc=1-S.msrc;help('mea')}],['Tension','▸',()=>{S.menu='mv'}],['Temps','▸',()=>{S.menu='mt'}],['Effacer','',()=>{S.meas=[];S.all=false;help('mea')}],['Tout afficher',yn(S.all),()=>{S.all=!S.all;help('mea')}]]];
+ if(m==='mv')return['TENSION '+NM[S.msrc],['Vpp','Vmax','Vmin','Vmoy','Veff'].map(k=>[k,'',add(k)])];
+ if(m==='mt')return['TEMPS '+NM[S.msrc],[...['Freq','Période','Largeur +','Rapport cycl.'].map(k=>[k,'',add(k)]),['◂ Retour','',()=>{S.menu='mea'}]]];
+ if(m==='acq')return['ACQUIRE',[['Mode',S.acq.mode,()=>{S.acq.mode=S.acq.mode==='Normal'?'Moyenne':'Normal';help('acq')}],...(S.acq.mode==='Moyenne'?[['Balayages',S.acq.n,()=>{S.acq.n=next([2,4,8,16,32,64,128,256],S.acq.n);help('acq')}]]:[])]];
+ if(m==='cur')return['CURSOR',[['Curseurs',S.cur.on?'Manuel':'Non',()=>{S.cur.on=!S.cur.on;help('cur')}],...(S.cur.on?[['Type',S.cur.ax,()=>{S.cur.ax=S.cur.ax==='Temps'?'Tension':'Temps';help('cur')}],['Source',NM[S.sel],()=>{S.sel=S.sel?0:1;S.ch[S.sel].on=true;help('cur')}],['Actif','AB'[S.cur.act],()=>{S.cur.act=1-S.cur.act;help('multi')}]]:[])]];
+ if(m==='dis')return['DISPLAY',[['Tracé',S.disp.dots?'Points':'Vecteurs',()=>{S.disp.dots=!S.disp.dots;help('dis')}],['Grille',yn(S.disp.grid),()=>{S.disp.grid=!S.disp.grid;help('dis')}]]];
+ return['',[]]};
+const press=i=>{if(S.menuOff){S.menuOff=false;help('men');refresh();return}const it=menus()[1][i];if(it){it[2]();refresh()}else help('men')};
+
+/* ---------- façade ---------- */
+const tx=(x,y,t,z=11,e='')=>`<text x="${x}" y="${y}" font-size="${z}" ${e}>${t}</text>`,rr=(x,y,w,h,q,e)=>`<rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="${q}" ${e}/>`;
+const key=(k,x,y,w,l,f='url(#gW)',c='',h=22,z=11.5,at='data-b')=>`<g class="key ${c}" ${at}="${k}" role="button" tabindex="0" aria-label="${l}"><title>${l}</title>${rr(x,y,w+8,h+10,9,'class="halo"')}${rr(x,y+1.6,w,h,8,'fill="#0005"')}<g class="cap">${rr(x,y,w,h,8,`fill="${f}" stroke="#2b3036" stroke-width="1.5"`)}${rr(x,y-h*.24,w-9,h*.28,3,'fill="#fff6" stroke="none"')}</g>${tx(x,y+z*.36,l,z)}</g>`;
+const knob=(k,x,y,q,l)=>`<g class="dial" data-k="${k}" data-x="${x}" role="button" tabindex="0" aria-label="Molette ${l}"><title>Molette ${l}</title><circle class="halo" cx="${x}" cy="${y}" r="${q+5}"/><ellipse cx="${x+3}" cy="${y+5}" rx="${q}" ry="${q}" fill="#0003"/><circle cx="${x}" cy="${y}" r="${q}" fill="url(#gK)" stroke="#a9a99f"/><g class="rot" style="transform-origin:${x}px ${y}px">${Array.from({length:12},(_,i)=>`<path d="M${x} ${y-q+1.5}V${y-q*.76}" stroke="#b9b9ae" stroke-width="2.4" stroke-linecap="round" transform="rotate(${i*30} ${x} ${y})"/>`).join('')}<circle class="top" cx="${x}" cy="${y}" r="${q*.7}" fill="url(#gT)" stroke="#c4c4ba"/><path d="M${x} ${y-q*.58}V${y-q*.3}" stroke="#6d7680" stroke-width="2.2" stroke-linecap="round"/></g></g>`;
+const frame=(x,y,w,h,l)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="none" stroke="#3a6ea8" stroke-width="1.6"/><path d="M${x} ${y}h${w}" stroke="#3a6ea8" stroke-width="5"/>${l?rr(x+w/2,y,l.length*7.6+8,12,0,'fill="#f0f1f4"')+tx(x+w/2,y+4.5,l,12.5):''}`;
+const bnc=(h,x,l,c,a)=>`<g class="bn" data-h="${h}" role="button" tabindex="0" aria-label="Entrée ${l}"><title>Entrée ${l}</title>${c?`<path d="M${x-36} 440h14M${x+22} 440h14" stroke="${c}" stroke-width="4"/>`:''}${tx(x,444.5,l,12.5)}<circle cx="${x+2}" cy="478" r="26" fill="#0003"/><circle class="rim" cx="${x}" cy="475" r="25.5" fill="url(#gB)" stroke="#a3a59d"/><circle cx="${x}" cy="475" r="17" fill="url(#gM)" stroke="#6b6e6c"/><path d="M${x} 456v7M${x} 487v7" stroke="#d9dad5" stroke-width="5" stroke-linecap="round"/><circle cx="${x}" cy="475" r="11.5" fill="#57534a" stroke="#d6d7d2" stroke-width="2"/><circle cx="${x}" cy="475" r="7" fill="#e8e4d4"/><circle cx="${x}" cy="475" r="2.6" fill="#8d6a1d"/>${a?tx(x-35,480,a,14):''}</g>`;
+const gr=(i,a,b,v=1)=>`<linearGradient id="${i}" x1="0" y1="0" x2="${v?0:1}" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+const SK=[0,1,2,3,4].map(i=>201.2+i*54.4);
+$('fac').innerHTML=`<defs>${gr('gC','#f4f2ea','#d5d2c6')}${gr('gP','#f8f8fa','#e6e7ec')}${gr('gW','#ffffff','#d9dbdd')}${gr('gG','#c9d2da','#9daab6')}${gr('gS','#7fa6c6','#4c7698')}${gr('gY','#efe7b0','#d8cf8e')}${gr('gZ','#d5d2c6','#f1efe6',0)}${gr('gB','#f3f3ee','#c8c9c2',0)}${gr('gM','#fafafa','#83878a',0)}${gr('gK','#f7f7f1','#c6c6bb',0)}<radialGradient id="gT" cx=".35" cy=".3" r=".9"><stop stop-color="#fff"/><stop offset="1" stop-color="#d9d9cf"/></radialGradient></defs>
+<ellipse cx="609" cy="534" rx="500" ry="7" fill="#0004"/><path d="M160 508h132l-8 25q-1 4-6 4h-104q-5 0-6-4zM934 508h132l-8 25q-1 4-6 4H948q-5 0-6-4z" fill="#b5b2a6"/>
+<rect x="98" y="101" width="1022" height="417" rx="24" fill="#aaa79a"/><rect x="98" y="99" width="1022" height="414" rx="24" fill="url(#gC)"/><path d="M122 100.5H1096" stroke="#fff" stroke-width="2.5"/>
+<rect x="120" y="108" width="506" height="346" rx="13" fill="url(#gZ)" stroke="#bdbaad"/><rect x="132" y="144" width="482" height="308" rx="6" fill="#8b8a82"/><rect x="135" y="147" width="476" height="302" rx="4" fill="#15181b"/>
+<rect x="132" y="113" width="482" height="26" rx="6" fill="#dbe3ea"/><rect x="138" y="116" width="86" height="20" fill="#f5dc1e"/>${tx(181,132,'RIGOL',18,'style="font-weight:700;letter-spacing:1.5px"')}${tx(232,126,'DS1052E',13,'style="text-anchor:start"')}${tx(232,135.5,'DIGITAL OSCILLOSCOPE',8,'style="text-anchor:start"')}${tx(608,125,'2 Channel',9,'style="text-anchor:end"')}${tx(608,135,'50MHz 1GSa/s',9,'style="text-anchor:end"')}
+<rect x="190" y="463" width="50" height="34" rx="6" fill="#c5c2b5" stroke="#a5a295"/><rect x="195" y="476" width="40" height="15" rx="2" fill="#d9dbdc" stroke="#444"/><rect x="199" y="483" width="32" height="5" fill="#222"/><path d="M205 470h18m-4-3 5 3-5 3" stroke="#77756a" fill="none" stroke-width="1.6"/><rect x="318" y="466" width="290" height="30" rx="7" fill="none" stroke="#c0bdb0" stroke-width="1.5"/>
+${SK.map(y=>`<path d="M626 ${y}h16" stroke="#aaa79a" stroke-width="1.6"/>`).join('')}${tx(664,125,'MENU',9.5)}${tx(664,135,'ON/OFF',9.5)}<g class="key" data-b="onoff" role="button" tabindex="0" aria-label="Menu on/off"><title>MENU ON/OFF</title><circle class="halo" cx="664" cy="154" r="16"/><circle cx="664" cy="156" r="11" fill="#0004"/><circle class="cap" cx="664" cy="154" r="11" fill="url(#gW)" stroke="#6b6e6c" stroke-width="1.5"/></g>
+${SK.map((y,i)=>key(i,664,y,40,'','url(#gS)','',22,1,'data-s').replace('aria-label=""',`aria-label="Touche de menu ${i+1}"`)).join('')}
+<path d="M700 101V512" stroke="#b3b0a3" stroke-width="2"/><rect x="705" y="112" width="402" height="394" rx="8" fill="url(#gP)" stroke="#c6c7cc"/>
+<path d="M733 146a9 9 0 1 1 7 7" fill="none" stroke="#8a2433" stroke-width="3"/><path d="M727 144l8 7 4-9z" fill="#8a2433"/>${knob('multi',742,184,20,'multifonction')}
+${frame(776,122,186,84)}${[['mea','Measure'],['acq','Acquire'],['sto','Storage'],['cur','Cursor'],['dis','Display'],['uti','Utility']].map(([k,l],i)=>key(k,808+(i%3)*61,i<3?148:184,54,l,'url(#gG)','',24,12.5)).join('')}
+${frame(966,122,136,84)}${key('auto',997,166,48,'AUTO','url(#gG)','',28,12.5)}${key('run',1063,166,66,'RUN/STOP','#d6f07a','run',28,12.5)}
+${frame(712,214,190,216,'VERTICAL')}${frame(904,214,98,216,'HORIZONTAL')}${frame(1004,214,98,216,'TRIGGER')}
+<path d="M776 244h12q8 0 8 8v104q0 8-8 8h-12M776 284h20M776 324h50" fill="none" stroke="#20242a" stroke-width="1.4"/>
+${[['ch0','CH1','#f6d91f','url(#gY)','ylw'],['ch1','CH2','#46a9e0','url(#gY)','ylw'],['math','MATH','#33358f','url(#gG)','ylw'],['ref','REF','#dfe4ec','url(#gG)','']].map(([k,l,c,f,z],i)=>rr(746,244+i*40,60,36,2,`fill="${c}"`)+key(k,746,244+i*40,46,l,f,z,24,13)).join('')}
+${tx(852,234,'⇕ POSITION',10.5)}${knob('vpos',852,262,20,'POSITION verticale')}${key('off',852,324,44,'OFF')}${tx(852,356,'⇕ SCALE',10.5)}${knob('vsc',852,393,27,'SCALE verticale')}${tx(814,424,'V')}${tx(889,424,'mV')}
+${tx(953,234,'◁ POSITION ▷',10.5)}${knob('hpos',953,262,20,'POSITION horizontale')}${key('hor',953,324,50,'MENU')}${tx(953,356,'◁ SCALE ▷',10.5)}${knob('hsc',953,393,27,'SCALE horizontale')}${tx(915,424,'s')}${tx(990,424,'ns')}
+${tx(1053,234,'⇕ LEVEL',10.5)}${knob('lvl',1053,262,20,'LEVEL')}${key('tri',1053,324,50,'MENU')}${key('half',1053,360,50,'50%')}${key('force',1053,396,50,'FORCE')}
+${bnc('bnc1',772,'CH 1','#f2cf1d','X')}${bnc('bnc2',878,'CH 2','#46a9e0','Y')}${bnc('ext',1036,'EXT TRIG','','')}<path d="M957 455l9 15h-18z" fill="none" stroke="#20242a" stroke-width="1.5"/>${tx(957,468.5,'!',10)}${tx(957,481,'1MΩ',9.5)}${tx(957,491,'300V RMS',9.5)}${tx(957,501,'CAT I',9.5)}`;
+const limit=c=>{const m=(c.v<.25?2:40)/c.v;c.pos=clamp(c.pos,-m,m)};
+const swapv=()=>{const v=$('view');v.scrollTo({left:v.scrollLeft>150?0:9999,behavior:'smooth'})};
+const step=(a,v,d)=>{if(d>0)return a.find(x=>x>v*1.001)??a.at(-1);return a.findLast(x=>x<v*.999)??a[0]};
+const angle={};
+const turn=(k,d)=>{const c=S.ch[S.sel];angle[k]=(angle[k]||0)+d*18;
+ if(k==='vpos'){c.pos=Math.round((c.pos+d*.1)*100)/100;limit(c)}
+ if(k==='vsc'){c.v=c.fine?clamp(c.v*(1-d*.03),.002,10):step(VS,c.v,-d);limit(c)}
+ if(k==='hpos')S.tpos=clamp(Math.round((S.tpos+d*.2)*10)/10,-6,6);
+ if(k==='hsc')S.t=step(TS,S.t,-d);
+ if(k==='lvl'){const q=S.ch[S.trig.src];S.trig.lvl=clamp(S.trig.lvl+d*q.v*.1,-6*q.v-q.pos*q.v,6*q.v-q.pos*q.v)}
+ if(k==='multi'){if(S.menu==='cur'&&S.cur.on){const z=S.cur.act?'b':'a',m=S.cur.ax==='Temps'?6:4;S.cur[z]=clamp(Math.round((S.cur[z]+d*.1)*10)/10,-m,m)}else S.disp.int=clamp(S.disp.int+d*10,0,100)}
+ help(k);refresh()};
+const push=k=>{const c=S.ch[S.sel];if(k==='vpos')c.pos=0;if(k==='vsc'&&S.sel<2){c.fine=!c.fine}if(k==='hpos')S.tpos=0;if(k==='lvl')S.trig.lvl=0;help(k);refresh()};
+const autoset=()=>{let on=[0,1].filter(i=>S.gen[i].type!=='off');if(!on.length)on=[0];const two=on.length>1;for(const i of[0,1]){const c=S.ch[i];c.on=on.includes(i);if(!c.on)continue;c.cpl='DC';c.inv=c.fine=false;const[a,b]=range(S.gen[i],c),e=Math.max(Math.abs(a),Math.abs(b),.005);c.v=VS.find(v=>v>=e/(two?1.8:3.6))??10;c.pos=two?(i?-2:2):0;limit(c)}
+ S.sel=on[0];const p=on.filter(i=>per(S.gen[i]));S.trig={src:p[0]??on[0],slope:1,lvl:0,sweep:'Auto'};if(p.length){const f=Math.min(...p.map(i=>S.gen[i].f));S.t=TS.find(t=>t*12*f>=2)??50}else S.t=1e-3;S.tpos=0;S.tb='Y-T';S.ch[2].on=false;S.run=true;mid();S.menu='ch'};
+const mid=()=>{const[a,b]=range(S.gen[S.trig.src],S.ch[S.trig.src]);S.trig.lvl=(a+b)/2};
+const button=k=>{if(k==='onoff')S.menuOff=!S.menuOff;else if(['ch0','ch1','math','auto','mea','acq','cur','dis','hor','tri'].includes(k))S.menuOff=false;if(k==='ch0'||k==='ch1'){S.sel=+k[2];S.ch[S.sel].on=true;S.menu='ch'}else if(k==='math'){S.sel=2;S.ch[2].on=true;S.menu='math'}else if(k==='off')S.ch[S.sel].on=false;else if(k==='run')S.run=!S.run;else if(k==='auto')autoset();else if(k==='half')mid();else if(k==='force'){hold={...shoot(S,T),t0:T}}else if(['mea','acq','cur','dis','hor','tri'].includes(k)){S.menu=k;if(k==='cur')S.cur.on=true;if(k==='cur'&&S.sel>1)S.sel=0}
+ help(k);refresh()};
+const fac=$('fac');
+const act=e=>{const b=e.target.closest('[data-b],[data-s],[data-h]');if(!b)return;if(b.dataset.b)button(b.dataset.b);else if(b.dataset.s)press(+b.dataset.s);else help(b.dataset.h)};
+fac.addEventListener('click',act);fac.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();const d=e.target.closest('.dial');d?push(d.dataset.k):act(e)}});
+for(const d of document.querySelectorAll('.dial')){const k=d.dataset.k;let y=null,mv=false;d.addEventListener('wheel',e=>{e.preventDefault();turn(k,(e.deltaY||e.deltaX)<0?1:-1)},{passive:false});d.addEventListener('pointerdown',e=>{y=e.clientX-e.clientY;mv=false;d.setPointerCapture(e.pointerId)});d.addEventListener('pointermove',e=>{if(y===null)return;const n=e.clientX-e.clientY;if(Math.abs(n-y)>9){turn(k,n>y?1:-1);y=n;mv=true}});d.addEventListener('pointercancel',()=>{y=null});d.addEventListener('pointerup',e=>{if(y===null)return;y=null;if(mv)return;const q=d.querySelector('.halo').getBoundingClientRect(),z=(e.clientX-q.left)/q.width-.5;Math.abs(z)<.17?push(k):turn(k,z>0?1:-1)});d.addEventListener('keydown',e=>{const s={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];if(s){e.preventDefault();turn(k,s)}})}
+$('ctl').addEventListener('click',e=>{const b=e.target.closest('button');if(b)+b.dataset.d?turn(knb,+b.dataset.d):push(knb)});
+$('quick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;b.dataset.k?help(b.dataset.k):swapv()});
+$('view').addEventListener('scroll',()=>{$('swap').textContent=$('view').scrollLeft>150?'Écran':'Touches'});
+$('menu').addEventListener('click',e=>{const b=e.target.closest('button');if(b)press(+b.dataset.i)});
+$('menu').innerHTML='<b></b>'+[0,1,2,3,4].map(i=>`<button data-i="${i}"></button>`).join('');
+
+/* ---------- générateur ---------- */
+const FL=[['vpp','Crête à crête','V',1,.01,20],['f','Fréquence','Hz',1,.1,1e6],['off','Décalage continu','V',0,-15,15,.05],['ph','Déphasage','°',0,0,360,5],['duty','Rapport cyclique','%',0,5,95,1]];
+$('gen').innerHTML=[0,1].map(i=>`<div class="out" style="--c:${['#f2cf1d','#25c3df'][i]}"><h3>Vers CH${i+1}</h3><div class="ty">${Object.entries(TY).map(([k,v])=>`<button data-t="${k}" data-i="${i}"><svg viewBox="0 0 42 20" aria-hidden="true"><path d="${v[1]}"/></svg>${v[0]}</button>`).join('')}</div>${FL.map(([k,l,u,lg,a,b,s])=>`<label class="sl" id="r-${k}${i}"><span>${l}</span><input type="range" id="s-${k}${i}" aria-label="${l}" min="${lg?Math.log10(a):a}" max="${lg?Math.log10(b):b}" step="${lg?'0.01':s}"><input type="number" id="n-${k}${i}" aria-label="${l}, valeur" step="any"><i style="font-style:normal">${u}</i></label>`).join('')}</div>`).join('');
+const genUI=skip=>{for(const i of[0,1]){const g=S.gen[i];for(const b of document.querySelectorAll(`.ty [data-i="${i}"]`))b.setAttribute('aria-pressed',b.dataset.t===g.type);for(const[k,l,,lg]of FL){const show={vpp:!['off','dc'].includes(g.type),f:per(g),off:g.type!=='off',ph:per(g),duty:['sq','pul'].includes(g.type)}[k];$('r-'+k+i).hidden=!show;if(k==='off')$('r-off'+i).firstElementChild.textContent=g.type==='dc'?'Tension continue':l;const s=$('s-'+k+i),n=$('n-'+k+i);if(s!==skip)s.value=lg?Math.log10(g[k]):g[k];if(n!==skip)n.value=+g[k].toPrecision(6)}}};
+$('gen').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const i=+b.dataset.i,g=S.gen[i],t=b.dataset.t;if(t==='pul'&&g.type!=='pul')g.duty=10;if(t==='sq'&&g.type!=='sq')g.duty=50;if(t==='dc'&&!g.off)g.off=2;g.type=t;if(t!=='off')S.ch[i].on=true;S.sel=i;S.menu='ch';S.run=true;genUI();refresh()});
+$('gen').addEventListener('input',e=>{const m=e.target.id.match(/^([sn])-([a-z]+)(\d)$/);if(!m)return;const F=FL.find(f=>f[0]===m[2]),i=+m[3];let v=parseFloat(e.target.value);if(!isFinite(v))return;if(m[1]==='s'&&F[3])v=+(10**v).toPrecision(3);S.gen[i][m[2]]=clamp(v,F[4],F[5]);S.sel=i;S.run=true;genUI(e.target);refresh()});
+$('gen').addEventListener('change',()=>genUI());
+$('pre').innerHTML=Object.entries(PRE).map(([k,v])=>`<button data-p="${k}">${v[0]}</button>`).join('');
+const load=k=>{S=PRE[k][1]();hold=null;help(S.menu==='hor'?'hor':S.menu==='math'?'math':'ch0');genUI();refresh()};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)return load(b.dataset.p);const m=e.target.closest('.scn');if(m){S=MI[m.dataset.m]();hold=null;help(S.menu==='hor'?'hor':S.menu==='math'?'math':S.ch[0].cpl==='DC'?'vsc':'cpl');genUI();refresh();for(const q of document.querySelectorAll('.scn'))q.setAttribute('aria-pressed',q===m)}});
+const show=()=>{const l=[...document.querySelectorAll('main section')],h=location.hash.slice(1),c=l.find(q=>q.dataset.c===h)||l[0];for(const q of l)q.hidden=q!==c;for(const a of document.querySelectorAll('#nav a'))a.hash==='#'+c.dataset.c?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');scrollTo(0,0)};
+addEventListener('hashchange',show);show();
+const lo2=new ResizeObserver(()=>document.documentElement.style.setProperty('--lh',(matchMedia('(max-width:1079px)').matches?$('left').offsetHeight:0)+'px'));lo2.observe($('left'));
+
+/* ---------- diagnostic ---------- */
+const best=(g,c)=>{const[a,b]=range(g,c);if(g.type==='dc'){const e=Math.abs(a);if(!e)return{v:c.v,pos:0};return{v:VS.find(v=>e/v<=6.5)??10,pos:a>0?-3:3}}const m=(a+b)/2,v=VS.find(v=>(b-a)/v<=7&&Math.abs(m)<=(v<.25?2:40)&&(b-a)>0)??10;return{v,pos:Math.round(-m/v*10)/10}};
+const err=(vpp,v)=>(v<.0099?.04:.03)+.05*v/vpp;
+const diag=()=>{const i=S.sel>1?0:S.sel,c=S.ch[i],g=S.gen[i],L=[];$('dv').textContent=NM[i];let need=false;const two=S.ch[0].on&&S.ch[1].on;const[a,b]=range(g,c),h=(b-a)/c.v,q=best(g,c),nv=eng(q.v,'V')+'/div';
+ if(!c.on)L.push(['w',`La voie est masquée. Appuyez sur ${NM[i]} pour l'afficher.`]);
+ else if(g.type==='off')L.push(['w','Aucun signal branché sur cette voie.']);
+ else if(c.cpl==='GND')L.push(['w','Couplage GND : vous voyez le zéro, pas le signal.']);
+ else{const out=b/c.v+c.pos>4||a/c.v+c.pos<-4;
+  if(g.type==='dc'){if(c.cpl==='AC')L.push(['x',`En AC, les ${eng(g.off,'V')} continus sont invisibles. Passez en DC pour les mesurer.`]);else if(out){need=true;L.push(['x',`La ligne sort de l'écran. Essayez ${nv}.`])}else{const d=Math.abs(a)/c.v,o=q.v<c.v*.99&&(!two||d<1.4);need=o;L.push([o?'w':'',`La ligne est à ${d.toLocaleString('fr-FR',{maximumFractionDigits:1})} div du zéro, soit ${eng(a,'V')}.`+(o?` Pour une lecture plus fine : ${nv}, zéro décalé vers ${a>0?'le bas':'le haut'}.`:' Le calibre est bien choisi.')])}}
+  else{if(out){need=true;L.push(['x',h>8?`Saturé : il faudrait ${h.toFixed(0)} divisions. Passez à ${nv}.`:`Le signal sort de l'écran. Recentrez avec POSITION${q.v>c.v?` et passez à ${nv}`:''}.`])}
+   else if(q.v<c.v*.99&&(!two||h<1.9)){need=true;L.push(['w',`Le signal n'occupe que ${h.toLocaleString('fr-FR',{maximumFractionDigits:h<.1?2:1})} division${h>=1.95?'s':''}. Passez à ${nv}. Erreur possible sur Vpp : ${pct(err(b-a,c.v))}, contre ${pct(err(b-a,q.v))}.`])}
+   else L.push(['',`Bien cadré : ${h.toLocaleString('fr-FR',{maximumFractionDigits:1})} divisions, erreur possible sur Vpp ${pct(err(b-a,c.v))}.`]);
+   if(c.cpl==='AC'){if(Math.abs(g.off)>.001)L.push(['w',`Le couplage AC cache ${eng(g.off,'V')} de décalage continu.`]);if(per(g)&&g.f<50)L.push(['x','Signal lent : le couplage AC le déforme. Préférez DC.'])}else if(q.v>=.2&&Math.abs(g.off)>2&&g.vpp<Math.abs(g.off)/4)L.push(['w','Petite variation sur une forte tension continue : le couplage AC permettrait de zoomer bien davantage.']);
+   if(per(g)){const n=12*S.t*g.f;if(n<1){need=true;L.push(['w','Moins d\'une période à l\'écran. Augmentez la base de temps.'])}else if(n>12){need=true;L.push(['w',`${n>1e4?'Des milliers de':Math.round(n)} périodes à l'écran. Réduisez la base de temps.`])}}}}
+ if(S.tb==='Y-T'&&per(S.gen[S.trig.src])&&S.ch[S.trig.src].cpl!=='GND'&&hold&&!hold.ok){need=true;L.push(['x','Le seuil est hors du signal : l\'image n\'est pas stable. Appuyez sur 50 %.'])}
+ else if(S.tb==='Y-T'&&!per(S.gen[S.trig.src])&&per(g)&&S.trig.src!==i){need=true;L.push(['x',`Le déclenchement est sur ${NM[S.trig.src]}, qui ne varie pas. Choisissez ${NM[i]} comme source.`])}
+ const H=L.map(l=>`<li class="${l[0]}">${l[1]}</li>`).join('');if($('diag').innerHTML!==H)$('diag').innerHTML=H;$('fix').hidden=!need||!c.on};
+$('fix').addEventListener('click',()=>{const i=S.sel>1?0:S.sel,c=S.ch[i],g=S.gen[i],q=best(g,c);c.v=q.v;c.pos=q.pos;c.fine=false;limit(c);if(per(g)){const n=12*S.t*g.f;if(n<1||n>12)S.t=TS.find(t=>t*12*g.f>=2)??50;if(!per(S.gen[S.trig.src]))S.trig.src=i}mid();S.run=true;refresh()});
+
+/* ---------- boucle ---------- */
+const refresh=()=>{const[t,it]=menus(),M=$('menu');M.hidden=!!S.menuOff;M.firstElementChild.textContent=t;[...M.querySelectorAll('button')].forEach((b,i)=>{b.textContent=it[i]?it[i][0]:'';if(it[i]&&it[i][1]!==''){const e=document.createElement('em');e.textContent=it[i][1];b.append(e)}});
+ for(const b of document.querySelectorAll('.key[data-b]')){const k=b.dataset.b,on=k==='ch0'?S.ch[0].on:k==='ch1'?S.ch[1].on:k==='math'?S.ch[2].on:k===S.menu;b.classList.toggle('lit',on);if(k==='run')b.querySelector('.cap rect').setAttribute('fill',S.run?'#d6f07a':'#f0584e')}
+ for(const d of document.querySelectorAll('.dial'))d.querySelector('.rot').style.transform=`rotate(${angle[d.dataset.k]||0}deg)`;tick(0)};
+let state='AUTO';
+const span=(s,c,b)=>{const e=document.createElement('span');e.textContent=s;if(c)e.style.color=c;if(b)e.className=b;return e};
+const tick=dt=>{T+=dt*(1+.37*Math.random());
+ if(S.run){const h=shoot(S,T);if(h.ok||S.trig.sweep==='Auto'||!hold){hold=h;state=h.ok?"T'D":'AUTO';if(S.trig.sweep==='Mono'&&h.ok&&dt){S.run=false;state='STOP';document.querySelector('.run .cap rect').setAttribute('fill','#f0584e')}}if(!h.ok&&S.trig.sweep!=='Auto')state='WAIT'}else state='STOP';
+ fr=acquire(S,hold);paint($('cv'),S,hold,fr);
+ $('hi').replaceChildren(span(state,'','st'+(state==='STOP'?' x':state==='WAIT'?' w':'')),span('Décl. '+NM[S.trig.src]+(S.trig.slope>0?' ↑ ':' ↓ ')+eng(S.trig.lvl,'V')),...(S.cur.on?[span((S.cur.ax==='Temps'?(d=>`Δt ${eng(d*S.t,'s')}   1/Δt ${d?eng(1/(d*S.t),'Hz'):'-'}`)(Math.abs(S.cur.b-S.cur.a)):`ΔV ${eng(Math.abs(S.cur.b-S.cur.a)*S.ch[S.sel].v,'V')}`),'#fff')]:[]));
+ const ms=S.meas.map(([i,k])=>span(k+' '+measure(S,hold,fr,i)[k],COL[i]));
+ $('lo').replaceChildren(...[0,1,2].filter(i=>S.ch[i].on).map(i=>span(NM[i]+' '+eng(S.ch[i].v,'V')+(i<2?{DC:' ⎓',AC:' ∿',GND:' ⏚'}[S.ch[i].cpl]+(S.ch[i].inv?' inv':''):S.ch[2].op==='A*B'?'²':''),COL[i])),span(S.tb==='X-Y'?'X-Y':'Temps '+eng(S.t,'s')),...ms);
+ $('all').hidden=!S.all;if(S.all){const m=measure(S,hold,fr,S.msrc);$('all').replaceChildren(...Object.entries(m).filter(e=>e[0]!=='out').map(e=>span(e[0]+' '+e[1],COL[S.msrc])))}
+ diag()};
+
+/* ---------- écrans des leçons ---------- */
+const sin3={type:'sin',vpp:3},MI={g5:()=>make({g1:{type:'dc',off:5},c1:{v:2,cpl:'GND'}}),d5:()=>make({g1:{type:'dc',off:5},c1:{v:2}}),a5:()=>make({g1:{type:'dc',off:5},c1:{v:2,cpl:'AC'}}),
+k1:()=>make({g1:sin3,c1:{v:5}}),k2:()=>make({g1:sin3,c1:{v:.5}}),k3:()=>make({g1:sin3,c1:{v:.2}}),t1:()=>make({g1:sin3,c1:{v:.5},s:{t:.01}}),t2:()=>make({g1:sin3,c1:{v:.5}}),t3:()=>make({g1:sin3,c1:{v:.5},s:{t:1e-5}}),v1:PRE.mixte[1],v2:PRE.somme[1],v3:PRE.xy[1]};
+const EX=[['Ondulation sur une alimentation 12 V','ond',{type:'sin',vpp:.1,f:100,off:12},{v:5},{v:.02},5e-3,0,'En DC, à 5 V/div, on lit bien 12 V, mais l\'ondulation de 100 mV ne fait que 0,02 division. En AC, les 12 V disparaissent : on descend à 20 mV/div et l\'ondulation occupe 5 divisions.','Passez CH1 en AC, puis réduisez SCALE jusqu\'à 20 mV/div.'],
+['Sinus de 2 V posé sur 3 V','sdec',{type:'sin',vpp:2,off:3},{v:1,pos:-1},{v:1},2e-4,3,'En DC, le signal oscille entre 2 et 4 V, avec une moyenne de 3 V et une valeur efficace de 3,08 V. En AC, il oscille entre -1 et +1 V et sa valeur efficace tombe à 0,71 V.','Affichez Veff avec MEASURE, puis basculez le couplage.'],
+['Carré lent à 10 Hz','lent',{type:'sq',vpp:4,f:10},{v:1},{v:1},.02,0,'En DC, les paliers sont plats : c\'est le vrai signal. En AC, le condensateur se décharge pendant chaque palier et les plateaux s\'inclinent. Cette déformation vient de l\'oscilloscope, pas du circuit.','Montez ensuite la fréquence à 1 kHz : la déformation disparaît.']];
+PRE.sdec=['Sinus de 2 V sur 3 V',()=>make({g1:EX[1][2],c1:{v:1,pos:-1},tr:{lvl:3},s:{meas:[[0,'Vmoy'],[0,'Veff']]}})];
+$('exs').innerHTML=EX.map((e,i)=>`<div class="ex"><h3>${e[0]}</h3>${['d','a'].map((k,j)=>`<div><b>${j?'AC':'DC'}, ${eng(e[3+j].v,'V')}/div</b><button class="scn" data-m="e${i}${k}"><canvas></canvas></button></div>`).join('')}<p>${e[7]}</p></div>`).join('');
+EX.forEach((e,i)=>{MI['e'+i+'d']=()=>make({g1:e[2],c1:e[3],tr:{lvl:e[2].off||0},s:{t:e[5]}});MI['e'+i+'a']=()=>make({g1:e[2],c1:{...e[4],cpl:'AC'},s:{t:e[5]}})});
+const mini=c=>{const s=MI[c.parentNode.dataset.m](),h=shoot(s,0);paint(c,s,h,acquire(s,h))};
+const minis=[...document.querySelectorAll('.scn canvas')];for(const c of minis){c.parentNode.setAttribute('aria-label',"Charger cet exemple dans l'oscilloscope");mini(c)}
+const ro=new ResizeObserver(es=>{for(const e of es)e.target.id==='cv'?hold&&tick(0):mini(e.target)});for(const c of minis)ro.observe(c);ro.observe($('cv'));
+
+/* ---------- calculateur ---------- */
+const calc=()=>{const a=parseFloat($('cvpp').value),f=parseFloat($('cf').value);if(!(a>0&&f>0)){$('cres').textContent='Entrez une amplitude et une fréquence positives.';$('bars').innerHTML='';return}const v=VS.find(v=>a/v<=7),t=TS.find(t=>12*t*f>=2)??50;$('cres').textContent=v?`Réglez ${eng(v,'V')}/div et ${eng(t,'s')}/div : ${(a/v).toLocaleString('fr-FR',{maximumFractionDigits:1})} divisions en hauteur, ${(12*t*f).toLocaleString('fr-FR',{maximumFractionDigits:1})} périodes à l'écran.`:'Signal trop grand : même à 10 V/div, il dépasse 7 divisions.';
+ $('bars').innerHTML=VS.map(q=>{const d=a/q,no=d>8,e=err(a,q);return`<div class="rw ${q===v?'ok':no?'no':''}"><span>${eng(q,'V')}/div</span><i style="width:${no?100:Math.min(100,e/.3*100)}%"></i><span>${no?'saturé':pct(e)+(q===v?', le meilleur':'')}</span></div>`}).join('')};
+$('cvpp').addEventListener('input',calc);$('cf').addEventListener('input',calc);calc();
+
+const start=d=>{if(d&&d.S&&d.S.ch)S=d.S;if(d&&d.c){$('cvpp').value=d.c[0];$('cf').value=d.c[1];calc()}help('start');genUI();refresh();const ms=matchMedia('(prefers-reduced-motion:reduce)').matches?1000:110;setInterval(()=>{if(document.hidden)return;const r=$('cv').getBoundingClientRect();if(S.run&&r.bottom>0&&r.top<innerHeight)tick(ms/1000)},ms)};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,c:[$('cvpp').value,$('cf').value]}));
+if(hot?.ready)hot.ready(start);else start(hot?.data);
+}
+</script></body></html>
